@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+require "rbdafny"
+
+begin
+  unless ARGV.size == 1
+    warn "Usage: rbdafny MODEL.dfy"
+    exit 2
+  end
+  result = RbDafny.verify_file(ARGV.first)
+  puts result.status
+  puts result.output unless result.output.empty?
+  exit 2 if %i[error timeout inconclusive].include?(result.status)
+  exit(result.success? ? 0 : 1)
+rescue ArgumentError => e
+  warn e.message
+  exit 2
+end
